@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f1f5f9">
+<title>会议说话人匹配助手 · 使用手册（全新版 V10）</title>
+<style>
+:root { --bg: #f1f5f9; --card-bg: #ffffff; --card-border: #e2e8f0; --text: #0f172a; --text-secondary: #64748b; --accent: #4f46e5; --shadow: 0 8px 32px rgba(15,23,42,0.08);}
+* { box-sizing: border-box;}
+body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14.5px; line-height: 1.8;}
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 64px;}
+a { color: var(--accent);}
+h1 { font-size: 24px; margin: 0 0 6px;}
+.sub { color: var(--text-secondary); margin: 0 0 20px;}
+.card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 16px;}
+.card h2 { font-size: 17px; margin: 0 0 10px; color: var(--accent);}
+.card h3 { font-size: 15px; margin: 14px 0 6px;}
+ul, ol { padding-left: 20px; margin: 6px 0;}
+code { background: #f1f5f9; color: #4338ca; padding: 1px 7px; border-radius: 6px; font-size: 13px;}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px;}
+th { background: #f1f5f9; color: #64748b; font-weight: 600; padding: 9px 10px; text-align: left;}
+td { border-top: 1px solid #f1f5f9; padding: 9px 10px;}
+.back { display: inline-block; margin-top: 8px; font-weight: 600; text-decoration: none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>会议说话人匹配助手 · 使用手册</h1>
+<p class="sub">全新版 V10：原生浅色，无需安装，打开即用；数据只保存在本机浏览器里，不上传。</p>
+
+<div class="card">
+<h2>一、四步流程</h2>
+<ol>
+<li><b>导入</b>：拖入.docx/.txt，或直接粘贴转写稿；点“载入示例”可先试一遍。</li>
+<li><b>提取</b>：点“1. 提取说话人”，系统识别说话人并统计每人发言次数与字数。</li>
+<li><b>确认</b>：在候选池粘贴参会人姓名，在联动工作区为每位说话人选匹配姓名；点“2. 二次确认选用”勾选有效说话人、填角色标注。</li>
+<li><b>生成</b>：点“3. 生成整理文本”，检查整理结果（可直接微调），再导出 TXT/DOCX/匹配报告或复制。</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>二、能识别的说话人格式（宽容识别）</h2>
+<table>
+<tr><th>格式</th><th>例子</th><th>说明</th></tr>
+<tr><td>说话人N</td><td>说话人1：大家好</td><td>发言人、演讲者、Speaker N 也会归一为说话人N</td></tr>
+<tr><td>姓名冒号</td><td>张三：我同意</td><td>行首 2-4 字姓名 + 冒号；常见文头（会议主题、时间等）不会误认</td></tr>
+<tr><td>括号姓名</td><td>[张三] 大家好</td><td>亦可；自带姓名，无需再映射</td></tr>
+<tr><td>旁白</td><td>旁白：会场安静下来</td><td>画外音、背景音亦可；默认不参与匹配，保留原标注</td></tr>
+<tr><td>行首时间戳</td><td>[00:01:23] 说话人1：你好</td><td>时间戳自动去掉，不影响识别</td></tr>
+</table>
+<p>没有标签的行会自动并入上一段；文头（如“主持人：张三”“会议主题：……”）单独成段，不会粘到说话人身上。整段都认不出来时，点提取会提示格式例子。</p>
+</div>
+
+<div class="card">
+<h2>三、智能推荐与批量确认</h2>
+<p>发言里写了“我是某某”时，系统会从候选池里推荐姓名，并标出置信度与线索（例如“我是市场部的王五”→ 推荐王五，高置信）。点“采用”确认一位，点“一键确认高置信”批量确认全部高置信推荐。推荐不准时，直接在下拉框里改选即可。</p>
+    <p>本次会议人员：在候选池下方勾选适用于本次会议的人员后，映射下拉框和推荐只显示这些人；不勾选则全部可用；导入新文件时自动清空，换个会议重新勾选。</p>
+</div>
+
+<div class="card">
+<h2>四、批量规则</h2>
+<p>规则在说话人替换后执行，适合校正同音词、部门专有名词。规则按从上到下顺序执行，可用 ↑ ↓ 调整；点“仅预览规则”可先看替换处数与预览稿，不改动整理结果。规则可导出为 JSON、导入合并（重复自动跳过）。</p>
+</div>
+
+<div class="card">
+<h2>五、导出</h2>
+<ul>
+<li><b>TXT</b>：纯文本整理稿（带 UTF-8 标记，Windows 记事本打开不乱码）。</li>
+<li><b>DOCX</b>：排版规范的 Word 文档，说话人名加粗，宋体 12pt。</li>
+<li><b>匹配报告</b>：概要、每人明细、未匹配清单、规则清单，方便会后核对谁还没认出来。</li>
+<li>整理结果可直接微调，导出以当前内容为准；重新生成前若改过，会先确认，避免覆盖手工修改。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>六、快捷键与防误删</h2>
+<ul>
+<li><code>Ctrl/Cmd + Enter</code> 提取说话人；<code>Ctrl/Cmd + Shift + Enter</code> 生成整理文本。</li>
+<li><code>[</code> 上一未配，<code>]</code> 下一未配（输入框里打字时不触发；弹窗打开时暂停）。</li>
+<li>顶栏有撤销/重做；清空名单、清空规则、恢复默认、清空全部都会先确认；清空后也可用撤销恢复。</li>
+<li>右下角 A-/A+ 调字号（13-19px，自动记住）；顶栏置顶，进度条常驻可见。</li>
+    <li>联动区顶上有“隐藏上方三栏”，点一下三栏收起、联动区撑满，适合专心对映射；再点恢复，偏好会自动记住。</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>七、常见问题</h2>
+<h3>导入的 docx 读不出来？</h3>
+<p>请确认是标准.docx（Word/WPS 保存），且正文在 word/document.xml 的常规段落里；扫描件图片、加密文档读不出正文，可先转存为.txt 再导入。</p>
+<h3>换台电脑，数据还在吗？</h3>
+<p>不在。数据只存在本机浏览器里，换电脑需重新导入转写稿；规则可通过“导出规则/导入规则”带走。</p>
+<h3>两个人被认成同一个名字怎么办？</h3>
+<p>重复分配时会先弹确认；真要改派，确认后即可，原先那位会变回未匹配，再重新分配。</p>
+</div>
+
+<a class="back" href="./">← 返回工具</a>
+</div>
+</body>
+</html>

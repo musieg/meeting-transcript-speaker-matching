@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f1f5f9">
+<title>会议说话人匹配助手</title>
+<meta name="description" content="会议转写说话人匹配与姓名映射工具：宽容识别多种说话人格式、智能推荐、二次确认、就近片段定位、批量替换规则、TXT/DOCX本地导出与匹配报告。">
+<link rel="stylesheet" href="./css/style.css?v=20261027e">
+</head>
+<body>
+<div id="root">
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <div>
+          <div class="brand-title">会议说话人匹配助手 <span class="brand-badge">全新版 V10</span></div>
+          <div class="brand-sub">宽容识别 · 智能推荐 · 二次确认 · 批量规则 · 本地导出</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btnExtract" class="btn primary">1. 提取说话人</button>
+        <button type="button" id="btnReconfirm" class="btn">2. 二次确认选用</button>
+        <button type="button" id="btnGenerate" class="btn success">3. 生成整理文本</button>
+        <button type="button" id="btnUndo" class="btn icon-btn" title="撤销">↩</button>
+        <button type="button" id="btnRedo" class="btn icon-btn" title="重做">↪</button>
+        <button type="button" id="btnClearAll" class="btn danger ghost" title="清空转写稿与映射结果（保留姓名候选池与批量规则）">🗑</button>
+      </div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="progress-strip" id="progressStrip"></div>
+  </header>
+
+  <main class="main">
+    <section class="cards">
+      <div class="card" id="cardImport">
+        <div class="card-head"><span class="card-icon">📄</span><h2>1. 导入 / 原始会议文本</h2></div>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-title">拖拽 Word (.docx) 或 TXT 到此处，或点击浏览</div>
+          <div class="drop-sub">支持 Word 格式及常见录音转写稿文本</div>
+          <input type="file" id="fileInput" accept=".txt,.docx" hidden>
+        </div>
+        <textarea id="transcriptInput" class="transcript-area" placeholder="可直接粘贴转写内容，例如：&#10;说话人1：大家好，今天开会讨论下半年规划&#10;说话人2：好的，我先汇报下财务数据&#10;说话人1：请继续……"></textarea>
+        <div class="stats">
+          <div class="stat"><span>总字数</span><b id="statChars">0</b></div>
+          <div class="stat"><span>总行数</span><b id="statLines">0</b></div>
+          <div class="stat"><span>识别说话人</span><b id="statSpeakers">0</b></div>
+          <div class="stat"><span>已完成匹配</span><b id="statMatched">0</b></div>
+        </div>
+        <p class="hint" id="parseStats"></p>
+        <button type="button" id="btnSample" class="btn ghost small">载入示例试一遍</button>
+      </div>
+
+      <div class="card" id="cardCandidates">
+        <div class="card-head"><span class="card-icon">👥</span><h2>2. 参会人姓名候选池</h2></div>
+        <div class="card-ops">
+          <button type="button" id="btnCandDefault" class="btn ghost small">恢复默认</button>
+          <button type="button" id="btnCandClear" class="btn ghost small danger-text">清空名单</button>
+        </div>
+        <div class="input-row">
+          <input id="candPaste" type="text" placeholder="粘贴姓名，支持空格/换行/顿号/逗号分隔...">
+          <button type="button" id="btnCandParse" class="btn primary small">解析导入</button>
+        </div>
+        <div class="input-row">
+          <input id="candQuick" type="text" placeholder="快捷新增单人姓名...">
+          <button type="button" id="btnCandAdd" class="btn ghost small">+ 新增</button>
+        </div>
+        <p class="hint" id="candStats"></p>
+        <div class="roster-box">
+          <div class="roster-head"><span class="roster-title">本次会议人员</span><span class="hint" id="rosterCount"></span></div>
+          <p class="hint">勾选适用于本次会议的人员后，映射下拉框和推荐只显示这些人；不勾选则全部可用。导入新文件时自动清空。</p>
+          <div class="roster-list" id="rosterList"></div>
+          <div class="input-row">
+            <button type="button" id="btnRosterAll" class="btn ghost small">全选</button>
+            <button type="button" id="btnRosterClear" class="btn ghost small">取消全选</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="cardRules">
+        <div class="card-head"><span class="card-icon">🔁</span><h2>3. 批量文本替换规则</h2></div>
+        <div class="card-ops">
+          <button type="button" id="btnRulePreview" class="btn ghost small">仅预览规则</button>
+          <button type="button" id="btnRuleClear" class="btn ghost small danger-text">清空所有规则</button>
+        </div>
+        <div class="input-row rule-inputs">
+          <input id="ruleFind" type="text" placeholder="查找词 (例：总办会)">
+          <span class="rule-arrow">→</span>
+          <input id="ruleReplace" type="text" placeholder="替换为 (例：总经理办公会)">
+          <select id="ruleGroup">
+            <option value="自定义">自定义</option>
+            <option value="同音词">同音词</option>
+            <option value="部门名">部门名</option>
+            <option value="会议常用">会议常用</option>
+          </select>
+          <button type="button" id="btnRuleAdd" class="btn success small">+</button>
+        </div>
+        <p class="hint" id="ruleCount"></p>
+        <div class="rule-list" id="ruleList"></div>
+        <div class="rule-preview" id="rulePreview" style="display:none">
+          <div class="hint" id="rulePreviewCounts"></div>
+          <textarea id="rulePreviewText" readonly rows="6"></textarea>
+        </div>
+        <div class="input-row">
+          <button type="button" id="btnRuleExport" class="btn ghost small">导出规则</button>
+          <button type="button" id="btnRuleImport" class="btn ghost small">导入规则</button>
+          <input type="file" id="ruleFileInput" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint">在说话人替换后执行；可用于校正同音词、部门专有名词等。规则按从上到下顺序执行，可用 ↑ ↓ 调整。</p>
+      </div>
+    </section>
+
+    <section class="linkage" id="linkage">
+      <div class="linkage-head">
+        <div class="linkage-head-row">
+          <h2>联动工作区：说话人映射总览 · 原文就近联动预览 · 说话人详情</h2>
+          <button type="button" id="btnToggleCards" class="btn ghost small">隐藏上方三栏</button>
+        </div>
+        <p class="hint">提示：点击左侧说话人会自动在右侧定位至距离当前最近的发言片段；点“隐藏上方三栏”可收起导入、候选池、规则三栏，联动区撑满显示。</p>
+      </div>
+      <div class="linkage-grid">
+        <div class="card linkage-col">
+          <div class="card-head"><h3>待确认发言人</h3><span class="badge-count" id="pendingCount"></span></div>
+          <div class="card-ops">
+            <button type="button" id="btnPrevUnmatched" class="btn ghost small">〈 上一未配</button>
+            <button type="button" id="btnNextUnmatched" class="btn ghost small">下一未配 〉</button>
+            <button type="button" id="btnBatchConfirm" class="btn ghost small" title="一键确认所有高置信推荐">一键确认高置信</button>
+          </div>
+          <div class="input-row">
+            <input id="pendingSearch" type="text" placeholder="搜索说话人标签或已映射姓名...">
+          </div>
+          <div class="input-row between">
+            <label class="check"><input type="checkbox" id="pendingUnmatchedOnly"> 仅显示未匹配</label>
+            <select id="pendingSort">
+              <option value="order">按出现顺序</option>
+              <option value="count">按发言次数</option>
+              <option value="chars">按总字数</option>
+              <option value="unmatched">未匹配优先</option>
+            </select>
+          </div>
+          <div class="pending-list" id="pendingList"></div>
+        </div>
+
+        <div class="card linkage-col wide">
+          <div class="card-head">
+            <div class="tabs">
+              <button type="button" id="tabFlow" class="tab active">会议文本匹配流</button>
+              <button type="button" id="tabOriginal" class="tab">原文</button>
+            </div>
+            <div class="card-ops">
+              <button type="button" id="btnPrevSeg" class="btn ghost small">上一段</button>
+              <button type="button" id="btnNextSeg" class="btn ghost small">下一段</button>
+            </div>
+          </div>
+          <div class="input-row">
+            <input id="flowSearch" type="text" placeholder="在会议原文中高亮搜索关键字...">
+          </div>
+          <div class="input-row between">
+            <label class="check"><input type="checkbox" id="flowOnlyCurrent"> 仅看当前</label>
+            <label class="check"><input type="checkbox" id="flowContext"> 含上下文</label>
+          </div>
+          <div class="flow-list" id="flowList"></div>
+        </div>
+
+        <div class="card linkage-col detail-col">
+          <div class="card-head"><h3>说话人详情</h3></div>
+          <div id="detailPane"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card" id="cardResult">
+      <div class="card-head"><span class="card-icon">✅</span><h2>4. 整理结果</h2></div>
+      <p class="hint">已应用说话人姓名映射及批量文本替换规则；可直接二次微调，导出以当前内容为准。</p>
+      <textarea id="resultInput" class="transcript-area" placeholder="点击上方“3. 生成整理文本”后，替换好参会人姓名与批量规则的最终会议纪要会显示在此处，可直接二次微调..."></textarea>
+      <p class="hint" id="resultStats"></p>
+      <div class="input-row">
+        <button type="button" id="btnResultCopy" class="btn ghost">复制结果</button>
+        <button type="button" id="btnResultTXT" class="btn ghost">导出 TXT</button>
+        <button type="button" id="btnResultDOCX" class="btn ghost">导出 DOCX</button>
+        <button type="button" id="btnResultReport" class="btn ghost">导出匹配报告</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="float-bar">
+    <div class="toolbar">
+      <button type="button" id="fontDown" class="tbtn" title="减小字号">A-</button>
+      <span id="fontSizeLabel" class="tsize" title="点击恢复默认 15px">15px</span>
+      <button type="button" id="fontUp" class="tbtn" title="增大字号">A+</button>
+      <button type="button" id="btnTop" class="tbtn" title="回到顶部">↑</button>
+      <button type="button" id="btnHelp" class="tbtn" title="使用指南与快捷键">?</button>
+    </div>
+    <a class="backnav" href="./manual.html" title="打开使用手册">使用手册</a>
+  </div>
+
+  <div class="modal" id="reModal" style="display:none">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="reClose" aria-label="关闭">✕</button>
+      <h3>说话人二次确认（选用管理）</h3>
+      <p class="hint">勾选需要参与匹配和整理的有效说话人；未选用的说话人将保留原标注。</p>
+      <div class="input-row">
+        <button type="button" id="reSelectAll" class="btn ghost small">全选</button>
+        <button type="button" id="reDeselectAll" class="btn ghost small">取消全选</button>
+        <select id="reFilter">
+          <option value="0">过滤发言 ≥ 全部</option>
+          <option value="2">过滤发言 ≥ 2 次以上</option>
+          <option value="5">过滤发言 ≥ 5 次以上</option>
+          <option value="10">过滤发言 ≥ 10 次以上</option>
+        </select>
+        <input id="reSearch" type="text" placeholder="搜索说话人或台词摘要...">
+      </div>
+      <div class="re-list" id="reList"></div>
+      <p class="hint" id="reStats"></p>
+      <div class="input-row end">
+        <button type="button" id="reCancel" class="btn ghost">取消</button>
+        <button type="button" id="reConfirm" class="btn primary">确认选用所选说话人</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="helpModal" style="display:none">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="helpClose" aria-label="关闭">✕</button>
+      <h3>使用指南与快捷键</h3>
+      <h4>四步流程</h4>
+      <ul>
+        <li>1. 导入：拖入 .docx/.txt，或直接粘贴转写稿；点“载入示例”可先试一遍。</li>
+        <li>2. 提取：点“1. 提取说话人”，支持“说话人N：”“姓名：”“[姓名]”“旁白：”及行首时间戳，续行自动并入上一段。</li>
+        <li>3. 确认：在候选池粘贴参会人姓名（空格/换行/顿号/逗号都可分隔），在联动工作区为每位说话人选匹配姓名；再点“2. 二次确认选用”勾选有效说话人、填角色标注。</li>
+        <li>4. 生成：点“3. 生成整理文本”，检查整理结果（可直接微调），再导出 TXT/DOCX/匹配报告或复制。</li>
+      </ul>
+      <h4>快捷键</h4>
+      <ul>
+        <li><code>Ctrl/Cmd + Enter</code> 提取说话人；<code>Ctrl/Cmd + Shift + Enter</code> 生成整理文本。</li>
+        <li><code>[</code> 上一未配，<code>]</code> 下一未配（在输入框里打字时不触发；弹窗打开时暂停）。</li>
+        <li>顶栏有撤销/重做按钮，可回退误操作；清空后也可用撤销恢复。</li>
+      </ul>
+      <h4>小贴士</h4>
+      <ul>
+        <li>点击左侧说话人，右侧会自动定位到离你最近的发言片段，不用从头翻；“定位最近”按当前阅读位置就近跳转。</li>
+        <li>发言里写了“我是某某”时，系统会给出高/中置信推荐，点“采用”或“一键确认高置信”可批量确认。</li>
+        <li>批量规则在说话人替换后执行，适合校正同音词、部门专有名词；规则可导出导入，也可按组管理。</li>
+        <li>右下角 A-/A+ 可调输入与结果的字号，偏好会自动记住；数据会自动保存在本机浏览器里，刷新不丢。</li>
+      <li>联动区顶上有“隐藏上方三栏”，点一下三栏收起、联动区撑满，适合专心对映射；再点恢复，偏好会自动记住。</li>
+        <li>未选用的说话人保留原标注；文头（如会议主题、主持人：张三）单独成段，不会粘到说话人身上。</li>
+      </ul>
+      <p><a href="./manual.html?v=20261027e" target="_blank" rel="noopener">打开完整手册 →</a></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="./js/parse.js?v=20261027b"></script>
+<script src="./js/logic.js?v=20261027d"></script>
+<script src="./js/docx.js?v=20261027f"></script>
+<script src="./js/app.js?v=20261116a"></script>
+</body>
+</html>
