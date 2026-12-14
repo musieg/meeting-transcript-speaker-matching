@@ -4,8 +4,7 @@
 
 Match anonymous labels such as "说话人1" / "Speaker 1" in a meeting transcript to real attendee names, one by one, and produce a cleaned-up transcript. Everything runs locally in your browser: no backend, no login, nothing is uploaded.
 
-<!-- 截图占位：发布后可在此处添加界面截图，例如 ![界面截图](docs/screenshot.png) -->
-<!-- Screenshot placeholder: add a UI screenshot here after publishing, e.g. ![Screenshot](docs/screenshot.png) -->
+![界面截图 / Screenshot](docs/screenshot.png)
 
 ## 中文说明
 
